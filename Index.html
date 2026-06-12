@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARTIX.in — Premium Anime Figures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --bg: #080d13;
+  --bg2: #0e1620;
+  --bg3: #131e2b;
+  --teal: #1D9E75;
+  --teal2: #5DCAA5;
+  --gold: #c9a84c;
+  --gold2: #e8c97a;
+  --white: #ffffff;
+  --muted: #7a8fa8;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --card: rgba(255,255,255,0.03);
+  --r: 12px;
+  --r2: 16px;
+}
+
+/* ─── RESET ─── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--white); overflow-x:hidden; line-height:1.6; }
+button { cursor:pointer; font-family:'Inter',sans-serif; }
+a { text-decoration:none; color:inherit; }
+img { display:block; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--teal); border-radius:10px; }
+
+/* ─── LOADER ─── */
+#loader {
+  position:fixed; inset:0; background:var(--bg); z-index:9999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem;
+}
+.ld-logo { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; opacity:0; transform:translateY(16px); transition:all .6s cubic-bezier(.4,0,.2,1); }
+.ld-logo b { color:var(--teal); }
+.ld-bar { width:180px; height:2px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+.ld-fill { height:100%; background:linear-gradient(90deg,var(--teal),var(--gold)); width:0; border-radius:2px; transition:width 1.3s cubic-bezier(.4,0,.2,1); }
+
+/* ─── CUSTOM CURSOR ─── */
+.cur { width:10px; height:10px; background:var(--teal); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9000; transform:translate(-50%,-50%); transition:width .25s,height .25s; }
+.cur-ring { width:38px; height:38px; border:1.5px solid rgba(29,158,117,.5); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:8999; transform:translate(-50%,-50%); transition:all .12s linear; }
+@media (hover:none) { .cur,.cur-ring { display:none; } }
+
+/* ─── NAVBAR ─── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.25rem 4.5rem;
+  transition:all .4s;
+}
+nav.stuck {
+  background:rgba(8,13,19,.9);
+  backdrop-filter:blur(24px);
+  padding:0.9rem 4.5rem;
+  border-bottom:1px solid var(--border);
+}
+.n-logo { font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; display:flex; align-items:center; gap:.5rem; }
+.n-logo svg { width:30px; height:30px; }
+.n-logo span { color:var(--teal); }
+.n-links { display:flex; gap:2.25rem; list-style:none; }
+.n-links a { font-size:.85rem; font-weight:500; color:var(--muted); transition:color .2s; letter-spacing:.02em; }
+.n-links a:hover, .n-links a.active { color:var(--white); }
+.n-right { display:flex; align-items:center; gap:.75rem; }
+.btn-o { padding:.5rem 1.2rem; border:1px solid var(--border2); background:transparent; color:var(--white); border-radius:7px; font-size:.82rem; font-weight:500; transition:all .2s; }
+.btn-o:hover { border-color:var(--teal); color:var(--teal); }
+.btn-f { padding:.5rem 1.2rem; border:1px solid var(--teal); background:var(--teal); color:#fff; border-radius:7px; font-size:.82rem; font-weight:600; transition:all .2s; }
+.btn-f:hover { background:transparent; color:var(--teal); }
+.cart-ico {
+  position:relative; width:38px; height:38px; border:1px solid var(--border2);
+  background:transparent; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  font-size:1rem; transition:border-color .2s;
+}
+.cart-ico:hover { border-color:var(--teal); }
+.cart-badge {
+  position:absolute; top:-5px; right:-5px;
+  background:var(--teal); color:#fff; font-size:.6rem; font-weight:700;
+  min-width:17px; height:17px; border-radius:50%; display:none;
+  align-items:center; justify-content:center;
+}
+.hbg { display:none; flex-direction:column; gap:5px; background:none; border:none; padding:4px; }
+.hbg span { display:block; width:22px; height:2px; background:var(--white); border-radius:2px; transition:.3s; }
+
+/* ─── HERO ─── */
+#hero {
+  min-height:100vh; display:grid; grid-template-columns:1fr 1fr;
+  align-items:center; padding:0 4.5rem; padding-top:88px;
+  position:relative; overflow:hidden;
+}
+.h-bg {
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 70% at 68% 38%, rgba(29,158,117,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 10% 85%, rgba(201,168,76,.04) 0%, transparent 55%);
+}
+.h-grid {
+  position:absolute; inset:0; pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:64px 64px;
+}
+.h-content { position:relative; z-index:2; }
+.h-pill {
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(29,158,117,.1); border:1px solid rgba(29,158,117,.25);
+  border-radius:100px; padding:.3rem .9rem;
+  font-size:.72rem; font-weight:600; color:var(--teal2);
+  letter-spacing:.07em; text-transform:uppercase; margin-bottom:1.5rem;
+}
+.h-pill::before { content:''; width:6px; height:6px; background:var(--teal); border-radius:50%; animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+.h-title {
+  font-family:'Syne',sans-serif; font-size:clamp(2.4rem,4.5vw,4.2rem);
+  font-weight:800; line-height:1.06; letter-spacing:-.025em; margin-bottom:1.4rem;
+}
+.h-title em { font-style:normal; background:linear-gradient(130deg,var(--teal2),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.h-sub { font-size:1rem; color:var(--muted); max-width:440px; margin-bottom:2.25rem; line-height:1.75; }
+.h-cta { display:flex; gap:.9rem; flex-wrap:wrap; }
+.btn-lg { padding:.85rem 1.9rem; border-radius:9px; font-size:.9375rem; font-weight:600; transition:all .3s; display:inline-flex; align-items:center; gap:.45rem; }
+.btn-lg.p { background:var(--teal); border:2px solid var(--teal); color:#fff; }
+.btn-lg.p:hover { background:transparent; color:var(--teal); transform:translateY(-2px); box-shadow:0 12px 36px rgba(29,158,117,.22); }
+.btn-lg.s { background:transparent; border:2px solid var(--border2); color:var(--white); }
+.btn-lg.s:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-2px); }
+.h-stats { display:flex; gap:2.5rem; margin-top:3rem; }
+.h-stat-n { font-family:'Syne',sans-serif; font-size:1.65rem; font-weight:800; }
+.h-stat-l { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:1px; }
+
+/* ─── HERO VISUAL ─── */
+.h-visual {
+  position:relative; height:590px;
+  display:flex; align-items:center; justify-content:center;
+}
+.h-ring {
+  position:absolute; border:1px dashed rgba(29,158,117,.18); border-radius:50%;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+}
+.h-ring.r1 { width:430px; height:430px; animation:spin 22s linear infinite; }
+.h-ring.r2 { width:540px; height:540px; animation:spin 30s linear infinite reverse; }
+@keyframes spin { to { transform:translate(-50%,-50%) rotate(360deg); } }
+.h-ring-dot { position:absolute; width:8px; height:8px; background:var(--teal); border-radius:50%; top:0; left:50%; transform:translate(-50%,-50%); box-shadow:0 0 12px var(--teal); }
+.hero-fig-main {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:270px; height:360px;
+  background:linear-gradient(160deg,rgba(29,158,117,.1),rgba(8,13,19,.6));
+  border:1px solid rgba(29,158,117,.22); border-radius:20px;
+  overflow:hidden; backdrop-filter:blur(8px);
+  animation:bob 5s ease-in-out infinite;
+  cursor:pointer; transition:border-color .3s;
+}
+.hero-fig-main:hover { border-color:rgba(29,158,117,.5); }
+@keyframes bob { 0%,100%{transform:translate(-50%,-50%) translateY(0);} 50%{transform:translate(-50%,-50%) translateY(-10px);} }
+.hero-fig-main img { width:100%; height:100%; object-fit:cover; }
+.hero-fig-tag {
+  position:absolute; bottom:12px; left:10px; right:10px;
+  background:rgba(8,13,19,.85); border:1px solid var(--border2);
+  border-radius:9px; padding:.6rem .8rem; backdrop-filter:blur(12px);
+}
+.hero-fig-tag .name { font-size:.78rem; font-weight:600; margin-bottom:2px; }
+.hero-fig-tag .price { font-size:.95rem; font-weight:700; color:var(--teal2); font-family:'Syne',sans-serif; }
+.h-chip {
+  position:absolute; background:rgba(8,13,19,.88); border:1px solid var(--border2);
+  backdrop-filter:blur(12px); border-radius:50px; padding:.45rem 1rem;
+  font-size:.72rem; font-weight:600; white-space:nowrap;
+}
+.h-chip.c1 { top:115px; right:30px; color:var(--teal2); border-color:rgba(29,158,117,.28); animation:bob2 4s ease-in-out infinite; }
+.h-chip.c2 { bottom:145px; left:15px; color:var(--gold2); border-color:rgba(201,168,76,.25); animation:bob2 5s ease-in-out infinite 1s; }
+.h-chip.c3 { top:200px; left:5px; color:var(--white); animation:bob2 4.5s ease-in-out infinite .5s; }
+@keyframes bob2 { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+
+/* ─── MARQUEE ─── */
+.mq-wrap { overflow:hidden; padding:1.1rem 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.mq-track { display:flex; gap:2.5rem; width:max-content; animation:mq 22s linear infinite; }
+.mq-item { display:flex; align-items:center; gap:.65rem; font-size:.75rem; font-weight:600; color:var(--muted); letter-spacing:.07em; text-transform:uppercase; white-space:nowrap; }
+.mq-dot { width:4px; height:4px; background:var(--teal); border-radius:50%; }
+@keyframes mq { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+/* ─── SECTION WRAPPER ─── */
+.sec { padding:5.5rem 4.5rem; }
+.sec-alt { background:rgba(255,255,255,.012); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.sec-eye { font-size:.72rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--teal2); margin-bottom:.7rem; }
+.sec-title { font-family:'Syne',sans-serif; font-size:clamp(1.65rem,2.8vw,2.6rem); font-weight:800; line-height:1.15; letter-spacing:-.02em; margin-bottom:1rem; }
+.sec-sub { color:var(--muted); font-size:.9375rem; max-width:520px; line-height:1.75; }
+.sec-head { margin-bottom:3rem; }
+.sec-head.cx { text-align:center; }
+.sec-head.cx .sec-sub { margin:0 auto; }
+
+/* ─── FILTER BAR ─── */
+.filter-bar { display:flex; align-items:center; gap:.6rem; margin-bottom:2rem; flex-wrap:wrap; }
+.f-btn { padding:.45rem 1.1rem; border:1px solid var(--border2); background:transparent; color:var(--muted); border-radius:100px; font-size:.8rem; font-weight:500; transition:all .2s; }
+.f-btn:hover { border-color:var(--teal); color:var(--white); }
+.f-btn.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+.sort-sel { margin-left:auto; background:var(--bg3); border:1px solid var(--border2); color:var(--white); padding:.45rem 1rem; border-radius:8px; font-size:.8rem; font-family:'Inter',sans-serif; outline:none; cursor:pointer; }
+
+/* ─── PRODUCT GRID ─── */
+.p-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1.25rem; }
+.p-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r2); overflow:hidden;
+  transition:all .38s cubic-bezier(.4,0,.2,1); cursor:pointer; position:relative;
+}
+.p-card:hover { transform:translateY(-5px); border-color:rgba(29,158,117,.3); box-shadow:0 16px 48px rgba(0,0,0,.35); }
+.p-card:hover .p-img img { transform:scale(1.06); }
+.p-bdg {
+  position:absolute; top:10px; left:10px; z-index:2;
+  font-size:.62rem; font-weight:700; padding:3px 7px;
+  border-radius:5px; letter-spacing:.04em; text-transform:uppercase;
+}
+.p-bdg.new { background:var(--teal); color:#fff; }
+.p-bdg.hot { background:#e55; color:#fff; }
+.p-bdg.pre { background:var(--gold); color:#111; }
+.p-bdg.led { background:#7c3aed; color:#fff; }
+.p-wish {
+  position:absolute; top:10px; right:10px; z-index:2;
+  width:30px; height:30px; background:rgba(8,13,19,.7); border:1px solid var(--border2);
+  border-radius:7px; display:flex; align-items:center; justify-content:center;
+  font-size:.85rem; transition:all .2s; border:none;
+  opacity:0; transition:opacity .2s;
+}
+.p-card:hover .p-wish { opacity:1; }
+.p-wish:hover { background:rgba(229,85,85,.15); }
+.p-img { height:220px; overflow:hidden; background:var(--bg3); position:relative; }
+.p-img img { width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.4,0,.2,1); }
+.p-img-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:5.5rem; }
+.p-info { padding:1rem 1.1rem 1.1rem; }
+.p-series { font-size:.68rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--teal2); margin-bottom:.3rem; }
+.p-name { font-size:.875rem; font-weight:600; line-height:1.35; margin-bottom:.75rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.p-bottom { display:flex; align-items:center; justify-content:space-between; }
+.p-price-wrap {}
+.p-stars { font-size:.65rem; color:var(--gold); letter-spacing:1px; margin-bottom:2px; }
+.p-price { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:700; }
+.p-orig { font-size:.72rem; color:var(--muted); text-decoration:line-through; font-family:'Inter',sans-serif; font-weight:400; margin-left:4px; }
+.p-add {
+  width:33px; height:33px; background:var(--teal); border:none;
+  border-radius:8px; color:#fff; font-size:1.1rem; display:flex;
+  align-items:center; justify-content:center; transition:all .2s; flex-shrink:0;
+}
+.p-add:hover { background:var(--teal2); transform:scale(1.08); }
+.p-add.added { background:var(--gold); }
+
+/* ─── FEATURED BANNER ─── */
+.feat-banner {
+  background:linear-gradient(120deg,rgba(29,158,117,.1) 0%,rgba(201,168,76,.06) 100%);
+  border:1px solid rgba(29,158,117,.2); border-radius:20px;
+  padding:3rem 3.5rem;
+  display:grid; grid-template-columns:1fr auto;
+  align-items:center; gap:2rem; margin-bottom:3rem;
+}
+.feat-banner h3 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; margin-bottom:.5rem; }
+.feat-banner p { color:var(--muted); font-size:.9rem; }
+.feat-banner-imgs { display:flex; gap:.75rem; }
+.feat-thumb {
+  width:80px; height:80px; border-radius:10px; overflow:hidden;
+  border:1px solid var(--border2); background:var(--bg3);
+}
+.feat-thumb img { width:100%; height:100%; object-fit:cover; }
+
+/* ─── WHY US ─── */
+.why-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.25rem; }
+.why-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2);
+  padding:1.5rem 1.35rem; transition:border-color .2s;
+}
+.why-card:hover { border-color:rgba(29,158,117,.3); }
+.why-ico { width:42px; height:42px; background:rgba(29,158,117,.1); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.25rem; margin-bottom:1rem; }
+.why-card h4 { font-size:.9rem; font-weight:600; margin-bottom:.35rem; }
+.why-card p { font-size:.82rem; color:var(--muted); line-height:1.65; }
+
+/* ─── SERIES GRID ─── */
+.series-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:1rem; }
+.series-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2);
+  padding:1.5rem 1rem; text-align:center;
+  transition:all .3s; cursor:pointer;
+}
+.series-card:hover { border-color:rgba(29,158,117,.3); transform:translateY(-3px); background:rgba(29,158,117,.04); }
+.series-ico { font-size:2.25rem; margin-bottom:.6rem; }
+.series-name { font-size:.825rem; font-weight:600; margin-bottom:.25rem; }
+.series-count { font-size:.72rem; color:var(--teal2); }
+
+/* ─── TESTIMONIALS ─── */
+.testi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; }
+.testi-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:1.5rem; }
+.testi-stars { font-size:.75rem; color:var(--gold); margin-bottom:.75rem; }
+.testi-text { font-size:.875rem; color:var(--muted); line-height:1.7; margin-bottom:1rem; font-style:italic; }
+.testi-user { display:flex; align-items:center; gap:.75rem; }
+.testi-ava { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:700; color:#fff; }
+.testi-name { font-size:.85rem; font-weight:600; }
+.testi-loc { font-size:.72rem; color:var(--muted); }
+
+/* ─── MODAL OVERLAY ─── */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.75); backdrop-filter:blur(10px); z-index:2000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s; }
+.overlay.on { opacity:1; pointer-events:all; }
+.modal { background:var(--bg2); border:1px solid var(--border2); border-radius:20px; width:100%; max-width:420px; margin:1rem; padding:2.25rem; position:relative; transform:translateY(18px) scale(.97); transition:transform .3s cubic-bezier(.4,0,.2,1); }
+.overlay.on .modal { transform:none; }
+.modal-xl { max-width:540px; }
+.m-close { position:absolute; top:1rem; right:1rem; background:transparent; border:none; color:var(--muted); font-size:1.1rem; transition:color .2s; }
+.m-close:hover { color:var(--white); }
+.m-logo { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; text-align:center; margin-bottom:.35rem; }
+.m-logo b { color:var(--teal); }
+.m-sub { text-align:center; font-size:.82rem; color:var(--muted); margin-bottom:1.75rem; }
+.tabs-row { display:flex; background:rgba(255,255,255,.04); border-radius:8px; padding:3px; margin-bottom:1.6rem; }
+.tab-btn { flex:1; padding:.48rem; background:transparent; border:none; color:var(--muted); font-size:.83rem; font-weight:500; border-radius:6px; transition:all .2s; }
+.tab-btn.on { background:var(--teal); color:#fff; }
+.f-lbl { display:block; font-size:.77rem; font-weight:500; color:var(--muted); margin-bottom:.35rem; }
+.f-inp { width:100%; background:rgba(255,255,255,.04); border:1px solid var(--border2); border-radius:8px; padding:.7rem .95rem; color:var(--white); font-size:.875rem; outline:none; transition:border-color .2s; font-family:'Inter',sans-serif; margin-bottom:.9rem; }
+.f-inp:focus { border-color:var(--teal); }
+.f-inp::placeholder { color:rgba(122,143,168,.5); }
+.f-err { font-size:.72rem; color:#f87171; margin-top:-6px; margin-bottom:.75rem; display:none; }
+.f-err.v { display:block; }
+.f-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.btn-submit { width:100%; padding:.825rem; background:var(--teal); border:none; color:#fff; font-size:.9rem; font-weight:600; border-radius:8px; transition:all .2s; margin-top:.25rem; display:flex; align-items:center; justify-content:center; gap:.5rem; }
+.btn-submit:hover { background:var(--teal2); }
+.btn-submit:disabled { opacity:.55; cursor:not-allowed; }
+.or-line { display:flex; align-items:center; gap:.9rem; margin:1.1rem 0; }
+.or-line::before,.or-line::after { content:''; flex:1; height:1px; background:var(--border2); }
+.or-line span { font-size:.72rem; color:var(--muted); }
+.social-login { width:100%; padding:.7rem; background:transparent; border:1px solid var(--border2); color:var(--white); font-size:.83rem; font-weight:500; border-radius:8px; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:.65rem; }
+.social-login:hover { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.2); }
+.forgot-link { font-size:.72rem; color:var(--teal2); float:right; margin-top:-1.4rem; margin-bottom:.9rem; cursor:pointer; }
+.forgot-link:hover { text-decoration:underline; }
+.success-box { text-align:center; padding:.75rem 0; display:none; }
+.success-ico { font-size:3rem; margin-bottom:.75rem; }
+.success-box h3 { font-size:1.05rem; font-weight:700; margin-bottom:.4rem; }
+.success-box p { font-size:.83rem; color:var(--muted); }
+
+/* ─── CHECKOUT ─── */
+.ck-steps { display:flex; margin-bottom:2rem; gap:0; }
+.ck-step { flex:1; text-align:center; padding-bottom:.65rem; border-bottom:2px solid var(--border2); font-size:.78rem; font-weight:500; color:var(--muted); transition:all .3s; }
+.ck-step.on { color:var(--teal); border-bottom-color:var(--teal); }
+.ck-step.done { color:var(--teal2); border-bottom-color:rgba(29,158,117,.35); }
+.step-pane { display:none; }
+.step-pane.on { display:block; }
+.oi-row { display:flex; align-items:center; gap:.85rem; padding:.7rem 0; border-bottom:1px solid var(--border); }
+.oi-row:last-child { border-bottom:none; }
+.oi-img { width:50px; height:50px; background:var(--bg3); border:1px solid var(--border2); border-radius:9px; overflow:hidden; flex-shrink:0; }
+.oi-img img { width:100%; height:100%; object-fit:cover; }
+.oi-name { font-size:.82rem; font-weight:500; margin-bottom:2px; }
+.oi-meta { font-size:.72rem; color:var(--muted); }
+.oi-price { font-weight:600; font-size:.875rem; margin-left:auto; flex-shrink:0; }
+.sum-line { display:flex; justify-content:space-between; font-size:.83rem; color:var(--muted); padding:.3rem 0; }
+.sum-line.tot { color:var(--white); font-weight:700; font-size:.95rem; border-top:1px solid var(--border2); padding-top:.65rem; margin-top:.2rem; }
+.pay-methods { display:flex; gap:.65rem; margin-bottom:1.25rem; }
+.pay-m { flex:1; padding:.75rem .5rem; background:var(--bg3); border:1px solid var(--border2); border-radius:9px; font-size:.77rem; font-weight:500; text-align:center; transition:all .2s; color:var(--white); }
+.pay-m.on { border-color:var(--teal); background:rgba(29,158,117,.07); color:var(--teal2); }
+.pay-m:hover { border-color:rgba(29,158,117,.3); }
+.pay-ico { display:block; font-size:1.35rem; margin-bottom:3px; }
+.upi-box,.cod-box { background:rgba(29,158,117,.05); border:1px solid rgba(29,158,117,.15); border-radius:10px; padding:1.1rem 1.25rem; text-align:center; }
+.upi-box h4,.cod-box h4 { font-size:.875rem; font-weight:600; margin-bottom:.35rem; }
+.upi-box p,.cod-box p { font-size:.78rem; color:var(--muted); }
+.upi-id { display:inline-block; font-family:'Inter',sans-serif; font-size:.95rem; font-weight:700; color:var(--teal2); background:rgba(29,158,117,.1); padding:.4rem .9rem; border-radius:6px; margin:.6rem 0; }
+.ck-nav { display:flex; gap:.85rem; margin-top:1.35rem; }
+.btn-back2 { flex:1; padding:.7rem; background:transparent; border:1px solid var(--border2); color:var(--muted); border-radius:8px; font-size:.83rem; font-weight:500; transition:all .2s; }
+.btn-back2:hover { color:var(--white); border-color:rgba(255,255,255,.25); }
+.btn-next2 { flex:2; padding:.7rem; background:var(--teal); border:none; color:#fff; border-radius:8px; font-size:.83rem; font-weight:600; transition:all .2s; }
+.btn-next2:hover { background:var(--teal2); }
+.order-done { text-align:center; padding:.75rem 0; }
+.order-done .od-ico { font-size:3.5rem; margin-bottom:.9rem; animation:bob 3s ease-in-out infinite; }
+.order-done h3 { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:.6rem; }
+.order-done p { font-size:.875rem; color:var(--muted); margin-bottom:1.35rem; }
+.order-id-box { background:rgba(29,158,117,.07); border:1px solid rgba(29,158,117,.18); border-radius:10px; padding:1rem; margin-bottom:1.35rem; }
+.oid-label { font-size:.72rem; color:var(--muted); margin-bottom:.25rem; }
+.oid-val { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:800; color:var(--teal2); }
+
+/* ─── CART SIDEBAR ─── */
+.cart-side { position:fixed; top:0; right:-400px; height:100vh; width:370px; background:var(--bg2); border-left:1px solid var(--border2); z-index:1500; transition:right .38s cubic-bezier(.4,0,.2,1); display:flex; flex-direction:column; }
+.cart-side.on { right:0; }
+.cart-fog { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:1400; opacity:0; pointer-events:none; transition:opacity .3s; }
+.cart-fog.on { opacity:1; pointer-events:all; }
+.cs-head { padding:1.25rem 1.4rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.cs-head h3 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; }
+.cs-close { background:none; border:none; color:var(--muted); font-size:1.15rem; transition:color .2s; }
+.cs-close:hover { color:var(--white); }
+.cs-list { flex:1; overflow-y:auto; padding:.85rem; }
+.ci { display:flex; gap:.85rem; padding:.75rem 0; border-bottom:1px solid var(--border); align-items:center; }
+.ci:last-child { border-bottom:none; }
+.ci-img { width:58px; height:58px; min-width:58px; border-radius:9px; overflow:hidden; border:1px solid var(--border2); background:var(--bg3); }
+.ci-img img { width:100%; height:100%; object-fit:cover; }
+.ci-info { flex:1; }
+.ci-name { font-size:.8rem; font-weight:500; line-height:1.35; margin-bottom:.25rem; }
+.ci-price { font-size:.82rem; color:var(--teal2); font-weight:600; }
+.ci-qty { display:flex; align-items:center; gap:.4rem; margin-top:.45rem; }
+.cq-btn { width:22px; height:22px; background:rgba(255,255,255,.07); border:1px solid var(--border2); color:var(--white); border-radius:5px; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:background .15s; }
+.cq-btn:hover { background:rgba(255,255,255,.13); }
+.cq-n { font-size:.78rem; font-weight:600; min-width:18px; text-align:center; }
+.ci-del { background:none; border:none; color:var(--muted); font-size:.82rem; margin-left:auto; transition:color .2s; }
+.ci-del:hover { color:#f87171; }
+.cs-foot { padding:1.1rem 1.4rem; border-top:1px solid var(--border); }
+.cs-total { display:flex; justify-content:space-between; font-size:.9rem; font-weight:600; margin-bottom:.9rem; }
+.cs-total .amt { font-family:'Syne',sans-serif; font-size:1.05rem; color:var(--teal2); }
+.cart-empty { text-align:center; padding:3rem 1rem; color:var(--muted); }
+.cart-empty .ce-ico { font-size:2.75rem; opacity:.35; margin-bottom:.75rem; }
+.cart-empty p { font-size:.83rem; }
+
+/* ─── TOAST ─── */
+.toasts { position:fixed; bottom:1.75rem; right:1.75rem; z-index:5000; display:flex; flex-direction:column; gap:.45rem; align-items:flex-end; }
+.toast { background:var(--bg2); border:1px solid rgba(29,158,117,.38); border-radius:9px; padding:.75rem 1.1rem; font-size:.82rem; font-weight:500; display:flex; align-items:center; gap:.65rem; animation:toast-in .35s cubic-bezier(.4,0,.2,1); max-width:300px; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+.toast.err { border-color:rgba(248,113,113,.35); }
+@keyframes toast-in { from{opacity:0;transform:translateX(16px);} to{opacity:1;transform:none;} }
+
+/* ─── FOOTER ─── */
+footer { padding:3.5rem 4.5rem; border-top:1px solid var(--border); display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:2.5rem; }
+.ft-brand .ft-logo { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; margin-bottom:.9rem; }
+.ft-brand .ft-logo b { color:var(--teal); }
+.ft-brand p { font-size:.82rem; color:var(--muted); line-height:1.75; max-width:250px; }
+.ft-social { display:flex; gap:.6rem; margin-top:1.25rem; }
+.ft-sico { width:33px; height:33px; background:var(--bg3); border:1px solid var(--border2); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:.85rem; cursor:pointer; transition:all .2s; }
+.ft-sico:hover { border-color:var(--teal); }
+.ft-col h4 { font-size:.72rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:1.1rem; }
+.ft-col a { display:block; font-size:.82rem; color:var(--muted); margin-bottom:.65rem; cursor:pointer; transition:color .2s; }
+.ft-col a:hover { color:var(--white); }
+.ft-bottom { padding:1.25rem 4.5rem; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; font-size:.75rem; color:var(--muted); }
+
+/* ─── SCROLL REVEAL ─── */
+.rv { opacity:0; transform:translateY(24px); transition:all .65s cubic-bezier(.4,0,.2,1); }
+.rv.in { opacity:1; transform:none; }
+.rv.d1 { transition-delay:.08s; }
+.rv.d2 { transition-delay:.16s; }
+.rv.d3 { transition-delay:.24s; }
+.rv.d4 { transition-delay:.32s; }
+
+/* ─── PARTICLES ─── */
+#pcv { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.25; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px) {
+  nav,nav.stuck { padding-left:2rem; padding-right:2rem; }
+  #hero { grid-template-columns:1fr; padding:2rem 2rem; padding-top:96px; }
+  .h-visual { display:none; }
+  .h-stats { justify-content:flex-start; flex-wrap:wrap; }
+  .sec { padding:4rem 2rem; }
+  .feat-banner { grid-template-columns:1fr; }
+  footer { grid-template-columns:1fr 1fr; gap:2rem; padding:2.5rem 2rem; }
+  .ft-bottom { padding:1rem 2rem; flex-direction:column; gap:.4rem; text-align:center; }
+}
+@media(max-width:768px) {
+  .n-links,.n-right .btn-o,.n-right .btn-f { display:none; }
+  .hbg { display:flex; }
+  .cart-side { width:100%; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="pcv"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo" id="ll">CARTIX<b>.in</b></div>
+  <div class="ld-bar"><div class="ld-fill" id="lf"></div></div>
+</div>
+
+<!-- CURSOR -->
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="cring"></div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<!-- CART FOG -->
+<div class="cart-fog" id="cart-fog" onclick="closeCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-side" id="cart-side">
+  <div class="cs-head">
+    <h3>Your Cart</h3>
+    <button class="cs-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cs-list" id="cs-list">
+    <div class="cart-empty"><div class="ce-ico">🛒</div><p>No items yet — start shopping!</p></div>
+  </div>
+  <div id="cs-foot" style="display:none" class="cs-foot">
+    <div class="cs-total"><span>Total</span><span class="amt" id="cs-total">₹0</span></div>
+    <button class="btn-submit" onclick="openCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <a class="n-logo" href="#">
+    <svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="30" height="30" rx="7" fill="url(#lg)"/>
+      <path d="M8 9h14l-2.5 10H10.5L8 9z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="12" cy="22" r="1.5" fill="#fff"/>
+      <circle cx="18" cy="22" r="1.5" fill="#fff"/>
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="30" y2="30"><stop stop-color="#1D9E75"/><stop offset="1" stop-color="#c9a84c"/></linearGradient></defs>
+    </svg>
+    CARTIX<span>.in</span>
+  </a>
+  <ul class="n-links">
+    <li><a onclick="goTo('#hero')" class="active">Home</a></li>
+    <li><a onclick="goTo('#shop')">Shop</a></li>
+    <li><a onclick="goTo('#series')">Collections</a></li>
+    <li><a onclick="goTo('#about')">About</a></li>
+    <li><a onclick="goTo('#contact')">Contact</a></li>
+  </ul>
+  <div class="n-right">
+    <button class="btn-o" onclick="openAuth('login')" id="n-login">Log In</button>
+    <button class="btn-f" onclick="openAuth('signup')" id="n-signup">Sign Up</button>
+    <button class="cart-ico" onclick="toggleCart()">
+      🛒
+      <span class="cart-badge" id="cbdg">0</span>
+    </button>
+    <button class="hbg"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="h-bg"></div>
+  <div class="h-grid"></div>
+  <div class="h-content">
+    <div class="h-pill">India's #1 Anime Figure Store</div>
+    <h1 class="h-title">
+      Bring Your<br>
+      <em>Favourite Characters</em><br>
+      to Life
+    </h1>
+    <p class="h-sub">Authentic PVC figures from One Piece, Naruto, Demon Slayer, JJK and more — curated, quality-checked, and delivered across India.</p>
+    <div class="h-cta">
+      <button class="btn-lg p" onclick="goTo('#shop')">Shop Now →</button>
+      <button class="btn-lg s" onclick="goTo('#series')">View Collections</button>
+    </div>
+    <div class="h-stats">
+      <div><div class="h-stat-n">37+</div><div class="h-stat-l">Products</div></div>
+      <div><div class="h-stat-n">2,400+</div><div class="h-stat-l">Orders Shipped</div></div>
+      <div><div class="h-stat-n">4.9★</div><div class="h-stat-l">Customer Rating</div></div>
+    </div>
+  </div>
+  <div class="h-visual">
+    <div class="h-ring r1"><div class="h-ring-dot"></div></div>
+    <div class="h-ring r2"></div>
+    <div class="hero-fig-main" onclick="goTo('#shop')">
+      <img src="https://cartix-store.myshopify.com/cdn/shop/files/Sf5fed514e0ce4e4786a306ffc80997cdi.webp?v=1780502781&width=400" alt="Zoro Figure" loading="lazy">
+      <div class="hero-fig-tag">
+        <div class="name">Roronoa Zoro — Three Blade</div>
+        <div class="price">₹999</div>
+      </div>
+    </div>
+    <div class="h-chip c1">✅ 100% Authentic</div>
+    <div class="h-chip c2">🚀 Pan-India Delivery</div>
+    <div class="h-chip c3">📦 Secure Packaging</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq-wrap">
+  <div class="mq-track" id="mq">
+    <div class="mq-item"><span class="mq-dot"></span>One Piece</div>
+    <div class="mq-item"><span class="mq-dot"></span>Naruto</div>
+    <div class="mq-item"><span class="mq-dot"></span>Demon Slayer</div>
+    <div class="mq-item"><span class="mq-dot"></span>Jujutsu Kaisen</div>
+    <div class="mq-item"><span class="mq-dot"></span>Dragon Ball Z</div>
+    <div class="mq-item"><span class="mq-dot"></span>Solo Leveling</div>
+    <div class="mq-item"><span class="mq-dot"></span>Pokémon</div>
+    <div class="mq-item"><span class="mq-dot"></span>My Hero Academia</div>
+    <div class="mq-item"><span class="mq-dot"></span>Free Shipping ₹999+</div>
+    <div class="mq-item"><span class="mq-dot"></span>COD Available</div>
+    <div class="mq-item"><span class="mq-dot"></span>One Piece</div>
+    <div class="mq-item"><span class="mq-dot"></span>Naruto</div>
+    <div class="mq-item"><span class="mq-dot"></span>Demon Slayer</div>
+    <div class="mq-item"><span class="mq-dot"></span>Jujutsu Kaisen</div>
+    <div class="mq-item"><span class="mq-dot"></span>Dragon Ball Z</div>
+    <div class="mq-item"><span class="mq-dot"></span>Solo Leveling</div>
+    <div class="mq-item"><span class="mq-dot"></span>Pokémon</div>
+    <div class="mq-item"><span class="mq-dot"></span>My Hero Academia</div>
+    <div class="mq-item"><span class="mq-dot"></span>Free Shipping ₹999+</div>
+    <div class="mq-item"><span class="mq-dot"></span>COD Available</div>
+  </div>
+</div>
+
+<!-- SHOP SECTION -->
+<section class="sec" id="shop">
+  <div class="sec-head">
+    <div class="sec-eye">All Products</div>
+    <h2 class="sec-title rv">Shop Our Collection</h2>
+    <p class="sec-sub rv d1">37 premium anime figures — all in stock, all shipped securely from our warehouse to your door.</p>
+  </div>
+
+  <!-- Featured banner -->
+  <div class="feat-banner rv d2">
+    <div>
+      <h3>🔥 New Arrivals — Luffy LED &amp; Solo Leveling Figures</h3>
+      <p>Just added — premium GK statues with LED lighting and the hottest titles of 2025. Limited stock.</p>
+    </div>
+    <div class="feat-banner-imgs">
+      <div class="feat-thumb"><img src="https://cartix-store.myshopify.com/cdn/shop/files/Sa6c1eecd5c6a49f99547ff60e01ddb6dr.webp?v=1780936775&width=200" alt="Luffy LED" loading="lazy"></div>
+      <div class="feat-thumb"><img src="https://cartix-store.myshopify.com/cdn/shop/files/S7f0906f675974535a4ab45c293eb5adeM.webp?v=1780852218&width=200" alt="Solo Leveling" loading="lazy"></div>
+      <div class="feat-thumb"><img src="https://cartix-store.myshopify.com/cdn/shop/files/S77e6a29ae6d143a2b654fd623c9da3deP.webp?v=1780851559&width=200" alt="Luffy Gear 5" loading="lazy"></div>
+    </div>
+  </div>
+
+  <div class="filter-bar rv d3" id="filter-bar">
+    <button class="f-btn on" onclick="filterBy('all',this)">All (37)</button>
+    <button class="f-btn" onclick="filterBy('one-piece',this)">One Piece</button>
+    <button class="f-btn" onclick="filterBy('naruto',this)">Naruto</button>
+    <button class="f-btn" onclick="filterBy('demon-slayer',this)">Demon Slayer</button>
+    <button class="f-btn" onclick="filterBy('jjk',this)">Jujutsu Kaisen</button>
+    <button class="f-btn" onclick="filterBy('dbz',this)">Dragon Ball Z</button>
+    <button class="f-btn" onclick="filterBy('solo',this)">Solo Leveling</button>
+    <button class="f-btn" onclick="filterBy('other',this)">Other</button>
+    <select class="sort-sel" onchange="sortProducts(this.value)">
+      <option value="featured">Featured</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+
+  <div class="p-grid" id="pgrid"></div>
+</section>
+
+<!-- SERIES / COLLECTIONS -->
+<section class="sec sec-alt" id="series">
+  <div class="sec-head cx">
+    <div class="sec-eye">Collections</div>
+    <h2 class="sec-title rv">Shop by Anime Series</h2>
+  </div>
+  <div class="series-grid">
+    <div class="series-card rv" onclick="filterBy('one-piece',null);goTo('#shop')"><div class="series-ico">🏴‍☠️</div><div class="series-name">One Piece</div><div class="series-count">14 figures</div></div>
+    <div class="series-card rv d1" onclick="filterBy('naruto',null);goTo('#shop')"><div class="series-ico">🍥</div><div class="series-name">Naruto</div><div class="series-count">8 figures</div></div>
+    <div class="series-card rv d2" onclick="filterBy('demon-slayer',null);goTo('#shop')"><div class="series-ico">💧</div><div class="series-name">Demon Slayer</div><div class="series-count">4 figures</div></div>
+    <div class="series-card rv d3" onclick="filterBy('jjk',null);goTo('#shop')"><div class="series-ico">🩸</div><div class="series-name">Jujutsu Kaisen</div><div class="series-count">5 figures</div></div>
+    <div class="series-card rv d4" onclick="filterBy('dbz',null);goTo('#shop')"><div class="series-ico">⚡</div><div class="series-name">Dragon Ball Z</div><div class="series-count">2 figures</div></div>
+    <div class="series-card rv" onclick="filterBy('solo',null);goTo('#shop')"><div class="series-ico">🗡️</div><div class="series-name">Solo Leveling</div><div class="series-count">3 figures</div></div>
+    <div class="series-card rv d1" onclick="filterBy('other',null);goTo('#shop')"><div class="series-ico">🎮</div><div class="series-name">Pokémon</div><div class="series-count">1 figure</div></div>
+    <div class="series-card rv d2" onclick="filterBy('all',null);goTo('#shop')"><div class="series-ico">✨</div><div class="series-name">View All</div><div class="series-count">37 figures</div></div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="sec" id="about">
+  <div class="sec-head cx">
+    <div class="sec-eye">Why Choose Cartix</div>
+    <h2 class="sec-title rv">Quality You Can Trust</h2>
+    <p class="sec-sub rv d1">We're a dropshipping business that sources only from certified anime figure manufacturers — no knockoffs, no surprises.</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card rv"><div class="why-ico">🎯</div><h4>100% Authentic</h4><p>Every figure verified from certified PVC manufacturers. No fakes, no compromises.</p></div>
+    <div class="why-card rv d1"><div class="why-ico">📦</div><h4>Bubble-Wrap Packaging</h4><p>Each order is individually bubble-wrapped and box-packed to arrive in perfect condition.</p></div>
+    <div class="why-card rv d2"><div class="why-ico">🚚</div><h4>Free Shipping ₹999+</h4><p>Pan-India delivery with a tracking number on every order. Express options available.</p></div>
+    <div class="why-card rv d3"><div class="why-ico">💳</div><h4>UPI · Card · COD</h4><p>Pay via UPI, debit/credit card, net banking, or cash on delivery — whatever works for you.</p></div>
+    <div class="why-card rv d4"><div class="why-ico">🔄</div><h4>Easy Returns</h4><p>7-day hassle-free return policy if your figure arrives damaged or defective.</p></div>
+    <div class="why-card rv"><div class="why-ico">💬</div><h4>WhatsApp Support</h4><p>Real human support via WhatsApp. We reply within a few hours on all working days.</p></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="sec sec-alt">
+  <div class="sec-head cx">
+    <div class="sec-eye">Customer Reviews</div>
+    <h2 class="sec-title rv">What Collectors Say</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card rv"><div class="testi-stars">★★★★★</div><p class="testi-text">"Got the Zoro three-blade figure — packaging was super tight, no damage. Quality is amazing for the price. Will definitely order again."</p><div class="testi-user"><div class="testi-ava">AR</div><div><div class="testi-name">Arjun R.</div><div class="testi-loc">Mumbai, Maharashtra</div></div></div></div>
+    <div class="testi-card rv d1"><div class="testi-stars">★★★★★</div><p class="testi-text">"Ordered the Luffy Gear 5 mini figure. Arrived in 4 days with proper bubble wrap. The detail is incredible at that price point."</p><div class="testi-user"><div class="testi-ava">PS</div><div><div class="testi-name">Priya S.</div><div class="testi-loc">Bangalore, Karnataka</div></div></div></div>
+    <div class="testi-card rv d2"><div class="testi-stars">★★★★★</div><p class="testi-text">"The Goku night lamp is a showstopper. Customer support on WhatsApp was really helpful when I had a size question. Great store!"</p><div class="testi-user"><div class="testi-ava">KN</div><div><div class="testi-name">Karan N.</div><div class="testi-loc">Delhi, NCR</div></div></div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="sec" id="contact">
+  <div style="max-width:580px;margin:0 auto;text-align:center;">
+    <div class="sec-eye">Get in Touch</div>
+    <h2 class="sec-title rv">Questions? We're Here</h2>
+    <p class="sec-sub rv d1" style="margin:0 auto 2.25rem;">For order status, bulk inquiries, or anything else — reach out. We typically reply within a few hours.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem;" class="rv d2">
+      <div class="why-card" style="text-align:left"><div class="why-ico">📧</div><h4>Email</h4><p>support@cartix.in</p></div>
+      <div class="why-card" style="text-align:left"><div class="why-ico">💬</div><h4>WhatsApp</h4><p>+91 98765 43210</p></div>
+    </div>
+    <button class="btn-lg p rv d3" onclick="toast('Opening WhatsApp…','💬')">Chat on WhatsApp</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-brand">
+    <div class="ft-logo">CARTIX<b>.in</b></div>
+    <p>India's favourite dropshipping store for premium anime figures. Authentic PVC collectibles shipped securely across India.</p>
+    <div class="ft-social">
+      <div class="ft-sico" onclick="toast('Instagram coming soon','📸')">📸</div>
+      <div class="ft-sico" onclick="toast('X/Twitter coming soon','🐦')">🐦</div>
+      <div class="ft-sico" onclick="toast('YouTube coming soon','▶️')">▶️</div>
+    </div>
+  </div>
+  <div class="ft-col">
+    <h4>Shop</h4>
+    <a onclick="goTo('#shop')">All Figures</a>
+    <a onclick="filterBy('one-piece',null);goTo('#shop')">One Piece</a>
+    <a onclick="filterBy('naruto',null);goTo('#shop')">Naruto</a>
+    <a onclick="filterBy('jjk',null);goTo('#shop')">Jujutsu Kaisen</a>
+    <a onclick="filterBy('dbz',null);goTo('#shop')">Dragon Ball Z</a>
+  </div>
+  <div class="ft-col">
+    <h4>Support</h4>
+    <a onclick="goTo('#contact')">Contact Us</a>
+    <a>Track Your Order</a>
+    <a>Return Policy</a>
+    <a>Shipping Info</a>
+    <a>FAQs</a>
+  </div>
+  <div class="ft-col">
+    <h4>Account</h4>
+    <a onclick="openAuth('login')">Log In</a>
+    <a onclick="openAuth('signup')">Sign Up</a>
+    <a>My Orders</a>
+    <a>Wishlist</a>
+  </div>
+</footer>
+<div class="ft-bottom">
+  <span>© 2026 Cartix.in — All rights reserved</span>
+  <span>Made with ❤️ for anime fans across India</span>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="auth-ov" onclick="oc(event,'auth-ov')">
+  <div class="modal">
+    <button class="m-close" onclick="cm('auth-ov')">✕</button>
+    <div class="m-logo">CARTIX<b>.in</b></div>
+    <p class="m-sub">Join India's anime collector community</p>
+    <div class="tabs-row">
+      <button class="tab-btn on" id="t-li" onclick="swTab('login')">Log In</button>
+      <button class="tab-btn" id="t-su" onclick="swTab('signup')">Sign Up</button>
+    </div>
+
+    <div id="fp-login">
+      <div class="f-lbl">Email address</div>
+      <input class="f-inp" type="email" id="li-em" placeholder="you@example.com">
+      <div class="f-err" id="li-em-e">Enter a valid email address</div>
+      <div class="f-lbl">Password <span class="forgot-link" onclick="toast('Reset link sent to your email 📧')">Forgot password?</span></div>
+      <input class="f-inp" type="password" id="li-pw" placeholder="••••••••">
+      <div class="f-err" id="li-pw-e">Minimum 8 characters required</div>
+      <button class="btn-submit" id="li-btn" onclick="doLogin()">Log In</button>
+      <div class="or-line"><span>or</span></div>
+      <button class="social-login" onclick="toast('Google login coming soon 🔐')">🇬 &nbsp; Continue with Google</button>
+    </div>
+
+    <div id="fp-signup" style="display:none">
+      <div class="f-lbl">Full name</div>
+      <input class="f-inp" type="text" id="su-nm" placeholder="Monkey D. Luffy">
+      <div class="f-err" id="su-nm-e">Please enter your name</div>
+      <div class="f-lbl">Email address</div>
+      <input class="f-inp" type="email" id="su-em" placeholder="you@example.com">
+      <div class="f-err" id="su-em-e">Enter a valid email address</div>
+      <div class="f-lbl">Password</div>
+      <input class="f-inp" type="password" id="su-pw" placeholder="Min. 8 characters">
+      <div class="f-err" id="su-pw-e">Minimum 8 characters required</div>
+      <button class="btn-submit" id="su-btn" onclick="doSignup()">Create Account</button>
+      <div class="or-line"><span>or</span></div>
+      <button class="social-login" onclick="toast('Google signup coming soon 🔐')">🇬 &nbsp; Sign up with Google</button>
+    </div>
+
+    <div class="success-box" id="auth-ok">
+      <div class="success-ico">🎉</div>
+      <h3 id="ok-title">Welcome!</h3>
+      <p id="ok-msg">You're logged in. Start shopping!</p>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="overlay" id="ck-ov" onclick="oc(event,'ck-ov')">
+  <div class="modal modal-xl">
+    <button class="m-close" onclick="cm('ck-ov')">✕</button>
+    <div class="m-logo" style="margin-bottom:1.25rem">Checkout</div>
+    <div class="ck-steps">
+      <div class="ck-step on" id="si1">Review</div>
+      <div class="ck-step" id="si2">Shipping</div>
+      <div class="ck-step" id="si3">Payment</div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step-pane on" id="sp1">
+      <div id="ck-items"></div>
+      <div id="ck-sum"></div>
+      <div class="ck-nav">
+        <button class="btn-back2" onclick="cm('ck-ov')">← Back to Cart</button>
+        <button class="btn-next2" onclick="gostep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-pane" id="sp2">
+      <div class="f-row">
+        <div><div class="f-lbl">First name</div><input class="f-inp" id="s-fn" placeholder="Monkey"></div>
+        <div><div class="f-lbl">Last name</div><input class="f-inp" id="s-ln" placeholder="Luffy"></div>
+      </div>
+      <div class="f-lbl">Mobile number</div>
+      <input class="f-inp" id="s-ph" type="tel" placeholder="+91 98765 43210">
+      <div class="f-lbl">Address</div>
+      <input class="f-inp" id="s-ad" placeholder="House no., Street name">
+      <div class="f-lbl">City</div>
+      <input class="f-inp" id="s-ct" placeholder="Mumbai">
+      <div class="f-row">
+        <div><div class="f-lbl">State</div><input class="f-inp" id="s-st" placeholder="Maharashtra"></div>
+        <div><div class="f-lbl">PIN code</div><input class="f-inp" id="s-pc" placeholder="400001" maxlength="6"></div>
+      </div>
+      <div class="ck-nav">
+        <button class="btn-back2" onclick="gostep(1)">← Back</button>
+        <button class="btn-next2" onclick="gostep(3)">Continue to Payment →</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-pane" id="sp3">
+      <div class="pay-methods">
+        <button class="pay-m on" id="pm-upi" onclick="selPay('upi')"><span class="pay-ico">📱</span>UPI</button>
+        <button class="pay-m" id="pm-card" onclick="selPay('card')"><span class="pay-ico">💳</span>Card</button>
+        <button class="pay-m" id="pm-cod" onclick="selPay('cod')"><span class="pay-ico">💵</span>COD</button>
+      </div>
+
+      <div id="pay-upi" class="upi-box">
+        <h4>Pay via UPI</h4>
+        <p>Send your payment to this UPI ID</p>
+        <div class="upi-id">cartix@upi</div>
+        <p style="font-size:.75rem;color:var(--teal2)">After payment, enter the UTR/Transaction ID below</p>
+        <div style="margin-top:.9rem;text-align:left">
+          <div class="f-lbl">UTR / Transaction ID</div>
+          <input class="f-inp" id="utr" placeholder="e.g. 406012345678">
+        </div>
+      </div>
+
+      <div id="pay-card" style="display:none">
+        <div class="f-lbl">Card number</div>
+        <input class="f-inp" id="cn" placeholder="•••• •••• •••• ••••" maxlength="19" oninput="fmtCard(this)">
+        <div class="f-row">
+          <div><div class="f-lbl">Expiry</div><input class="f-inp" id="ce" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"></div>
+          <div><div class="f-lbl">CVV</div><input class="f-inp" id="cv" type="password" placeholder="•••" maxlength="3"></div>
+        </div>
+        <div class="f-lbl">Name on card</div>
+        <input class="f-inp" id="cname" placeholder="Your full name">
+        <p style="font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">🔒 Encrypted &amp; secure — we never store card details</p>
+      </div>
+
+      <div id="pay-cod" style="display:none" class="cod-box">
+        <h4>💵 Cash on Delivery</h4>
+        <p>Pay when your order arrives at your doorstep. Available for orders up to ₹5,000.</p>
+        <p style="margin-top:.6rem;color:var(--teal2);font-size:.78rem">+₹50 COD handling fee</p>
+      </div>
+
+      <div class="ck-nav">
+        <button class="btn-back2" onclick="gostep(2)">← Back</button>
+        <button class="btn-next2" id="place-btn" onclick="placeOrder()">Place Order →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Done -->
+    <div class="step-pane" id="sp4">
+      <div class="order-done">
+        <div class="od-ico">🎉</div>
+        <h3>Order Placed!</h3>
+        <p>Thank you for shopping with Cartix.in. A confirmation will be sent to your WhatsApp shortly.</p>
+        <div class="order-id-box">
+          <div class="oid-label">Your Order ID</div>
+          <div class="oid-val" id="oid">CRX-000000</div>
+        </div>
+        <button class="btn-submit" onclick="cm('ck-ov');clearCart()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── PRODUCT DATA (all real Cartix.in products) ── */
+const PRODUCTS = [
+  {id:1,  name:"Luffy Gear 5 — Sun God Nika (10cm Mini)",       series:"One Piece",     tag:"one-piece",    price:500,  orig:799,  stars:5, badge:"new",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S77e6a29ae6d143a2b654fd623c9da3deP.webp?v=1780851559&width=400"},
+  {id:2,  name:"Thunderbolt Nika Luffy PVC Statue (12cm)",       series:"One Piece",     tag:"one-piece",    price:1599, orig:2200, stars:5, badge:"pre",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S54c515d0e2114950bf13140db55dbf24u.webp?v=1780569314&width=400"},
+  {id:3,  name:"Roronoa Zoro Three-Blade — GK Statue",           series:"One Piece",     tag:"one-piece",    price:999,  orig:1599, stars:5, badge:"hot",  img:"https://cartix-store.myshopify.com/cdn/shop/files/Sf5fed514e0ce4e4786a306ffc80997cdi.webp?v=1780502781&width=400"},
+  {id:4,  name:"Sanji Smoking Figurine (25cm)",                  series:"One Piece",     tag:"one-piece",    price:1199, orig:1799, stars:4, badge:null,   img:"https://cartix-store.myshopify.com/cdn/shop/files/S7072a8b1e7aa4c6fb227e9c9ac3bc8c0o.webp?v=1780570595&width=400"},
+  {id:5,  name:"Shanks & Luffy — Four Emperors (18cm)",          series:"One Piece",     tag:"one-piece",    price:699,  orig:999,  stars:5, badge:"new",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S041e5861ca464f8f8418ed7ce46d82c0L.webp?v=1780570491&width=400"},
+  {id:6,  name:"Luffy Red Roc Gear 3 with LED (Hot GK)",         series:"One Piece",     tag:"one-piece",    price:3299, orig:4500, stars:5, badge:"led",  img:"https://cartix-store.myshopify.com/cdn/shop/files/Sa6c1eecd5c6a49f99547ff60e01ddb6dr.webp?v=1780936775&width=400"},
+  {id:7,  name:"Zenitsu Thunder Breathing (15cm)",               series:"Demon Slayer",  tag:"demon-slayer", price:499,  orig:699,  stars:4, badge:null,   img:"https://cartix-store.myshopify.com/cdn/shop/files/S4a109f88e91349798a99808a797bff132.webp?v=1780647997&width=400"},
+  {id:8,  name:"Jiraiya Sitting Pose PVC Statue (15cm)",         series:"Naruto",        tag:"naruto",       price:2799, orig:3800, stars:5, badge:"pre",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S20fd9b4a7fdc42cbbae13a2e18a93afdt.webp?v=1780650488&width=400"},
+  {id:9,  name:"Satoru Gojo Noodle Stopper (17cm)",              series:"JJK",           tag:"jjk",          price:1325, orig:1899, stars:5, badge:"hot",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S7dfd2587e5fd421c9f4f2a32c408ec53H.webp?v=1780569542&width=400"},
+  {id:10, name:"Geto Suguru Noodle Stopper Figure (17cm)",       series:"JJK",           tag:"jjk",          price:689,  orig:999,  stars:4, badge:null,   img:"https://cartix-store.myshopify.com/cdn/shop/files/S40035dfc9c6a4f55909f5cde686d73080_2091c785-59fc-4c05-9d52-cd6d2d556123.webp?v=1780569722&width=400"},
+  {id:11, name:"Goku Kamehameha Night Lamp",                     series:"Dragon Ball Z", tag:"dbz",          price:1799, orig:2499, stars:5, badge:"led",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S78db05e1f969401c8b6612368c3b5eb21.webp?v=1780647226&width=400"},
+  {id:12, name:"Solo Leveling — Sung Jinwoo Knight Commander",   series:"Solo Leveling", tag:"solo",         price:999,  orig:1599, stars:5, badge:"new",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S7f0906f675974535a4ab45c293eb5adeM.webp?v=1780852218&width=400"},
+  {id:13, name:"Naruto & Sasuke PVC Statue (23cm)",              series:"Naruto",        tag:"naruto",       price:899,  orig:1299, stars:5, badge:"hot",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S01a6d1f21cc447dfad77ed6942eea312K.webp?v=1780851215&width=400"},
+  {id:14, name:"Sasuke Uchiha Bandai Figure (23cm)",             series:"Naruto",        tag:"naruto",       price:1999, orig:2799, stars:5, badge:"pre",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S1169ade06fa247028060188959d4423cy_bcad8856-5cc0-4b18-b36e-42574a73ce88.webp?v=1780851427&width=400"},
+  {id:15, name:"Itadori Yuji Action Figure (21cm)",              series:"JJK",           tag:"jjk",          price:777,  orig:1100, stars:4, badge:"hot",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S257b8cfa44734b97848bdc8f667d7cf3Y.webp?v=1780852035&width=400"},
+  {id:16, name:"Gengar Battle Ver. Pokémon PVC (19cm)",          series:"Pokémon",       tag:"other",        price:1200, orig:1799, stars:5, badge:"new",  img:"https://cartix-store.myshopify.com/cdn/shop/files/Sbdf8ddba37214a32b9d3d96ffe9e166er.webp?v=1780850390&width=400"},
+  {id:17, name:"Naruto Blokees — Minato & Sasuke Assembled",     series:"Naruto",        tag:"naruto",       price:1699, orig:2299, stars:5, badge:"new",  img:"https://cartix-store.myshopify.com/cdn/shop/files/Sfd46dc448cc941ae9a2374b20a152b8e3.webp?v=1780651775&width=400"},
+  {id:18, name:"Uchiha Obito — Double Headed Statue",            series:"Naruto",        tag:"naruto",       price:899,  orig:1299, stars:4, badge:null,   img:"https://cartix-store.myshopify.com/cdn/shop/files/Sba09572b47f145f69ce8c31a5f2f9679O.webp?v=1780850825&width=400"},
+  {id:19, name:"Minecraft Brownstone Torch LED Lamp",            series:"Gaming",        tag:"other",        price:999,  orig:1499, stars:4, badge:"led",  img:"https://cartix-store.myshopify.com/cdn/shop/files/S154d2e220d0a439b872f5dfe488b6a91p.webp?v=1780648393&width=400"},
+  {id:20, name:"Hatake Kakashi Naruto Shippuden Figure",         series:"Naruto",        tag:"naruto",       price:1299, orig:1799, stars:5, badge:"hot",  img:"https://cartix-store.myshopify.com/cdn/shop/files/Se14c6fe69d3c4f4b8237ceb626a26540u.webp?v=1780936032&width=400"},
+];
+
+/* ── STATE ── */
+let cart = [];
+let user = null;
+let activeFilter = 'all';
+let ckStep = 1;
+let payMode = 'upi';
+let displayedProducts = [...PRODUCTS];
+
+/* ── BOOT ── */
+window.addEventListener('load', () => {
+  const ll = document.getElementById('ll');
+  ll.style.cssText += 'opacity:1;transform:none;';
+  setTimeout(() => { document.getElementById('lf').style.width = '100%'; }, 150);
+  setTimeout(() => {
+    const lo = document.getElementById('loader');
+    lo.style.cssText += 'opacity:0;transition:opacity .5s;';
+    setTimeout(() => lo.style.display='none', 520);
+  }, 1650);
+  renderProducts(PRODUCTS);
+  initReveal();
+  initParticles();
+});
+
+/* ── CURSOR ── */
+const CUR = document.getElementById('cur');
+const CRING = document.getElementById('cring');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; CUR.style.cssText+=`left:${mx}px;top:${my}px;`; });
+(function raf() { rx+=(mx-rx)*.13; ry+=(my-ry)*.13; CRING.style.left=rx+'px'; CRING.style.top=ry+'px'; requestAnimationFrame(raf); })();
+
+/* ── NAVBAR ── */
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('stuck', scrollY > 60); });
+
+/* ── PARTICLES ── */
+function initParticles() {
+  const cv = document.getElementById('pcv');
+  const ctx = cv.getContext('2d');
+  let W = cv.width = innerWidth, H = cv.height = innerHeight;
+  window.addEventListener('resize', () => { W = cv.width = innerWidth; H = cv.height = innerHeight; });
+  const pts = Array.from({length:55}, () => ({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28, r:Math.random()*1.6+.4}));
+  (function loop() {
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle='rgba(29,158,117,.55)'; ctx.fill();
+    });
+    pts.forEach((a,i) => pts.slice(i+1).forEach(b => {
+      const d = Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<130) { ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.strokeStyle=`rgba(29,158,117,${.1*(1-d/130)})`; ctx.lineWidth=.5; ctx.stroke(); }
+    }));
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ── SCROLL REVEAL ── */
+function initReveal() {
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); }), {threshold:.12});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+}
+
+/* ── PRODUCTS ── */
+const badgeLabel = {new:'NEW', hot:'HOT', pre:'PREMIUM', led:'LED'};
+const badgeCls = {new:'new', hot:'hot', pre:'pre', led:'led'};
+
+function renderProducts(list) {
+  const g = document.getElementById('pgrid');
+  if(!list.length) { g.innerHTML='<p style="color:var(--muted);padding:2rem 0">No figures found in this category.</p>'; return; }
+  g.innerHTML = list.map(p => `
+    <div class="p-card rv" data-id="${p.id}">
+      ${p.badge ? `<div class="p-bdg ${badgeCls[p.badge]}">${badgeLabel[p.badge]}</div>` : ''}
+      <button class="p-wish" onclick="event.stopPropagation();wishlist(${p.id})" title="Wishlist">♡</button>
+      <div class="p-img">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=p-img-placeholder>🎌</div>'">
+      </div>
+      <div class="p-info">
+        <div class="p-series">${p.series}</div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-bottom">
+          <div class="p-price-wrap">
+            <div class="p-stars">${'★'.repeat(p.stars)}${'☆'.repeat(5-p.stars)}</div>
+            <div class="p-price">₹${p.price.toLocaleString('en-IN')} <span class="p-orig">₹${p.orig.toLocaleString('en-IN')}</span></div>
+          </div>
+          <button class="p-add" id="add-${p.id}" onclick="event.stopPropagation();addCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  initReveal();
+}
+
+function filterBy(tag, btn) {
+  activeFilter = tag;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  else {
+    document.querySelectorAll('.f-btn').forEach(b => { if(b.textContent.toLowerCase().includes(tag.replace('-',' ')) || (tag==='all' && b.textContent.includes('All'))) b.classList.add('on'); });
+  }
+  let list = tag === 'all' ? [...PRODUCTS] : PRODUCTS.filter(p => p.tag === tag);
+  displayedProducts = list;
+  renderProducts(list);
+}
+
+function sortProducts(v) {
+  let list = [...displayedProducts];
+  if(v==='low') list.sort((a,b)=>a.price-b.price);
+  else if(v==='high') list.sort((a,b)=>b.price-a.price);
+  renderProducts(list);
+}
+
+/* ── CART ── */
+function addCart(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  const ex = cart.find(x=>x.id===id);
+  if(ex) ex.qty++; else cart.push({...p, qty:1});
+  updateCartUI();
+  toast(`${p.name} added to cart!`, '✅');
+  const btn = document.getElementById('add-'+id);
+  if(btn) { btn.textContent='✓'; btn.classList.add('added'); setTimeout(()=>{btn.textContent='+';btn.classList.remove('added');},1000); }
+}
+
+function updateCartUI() {
+  const n = cart.reduce((s,x)=>s+x.qty,0);
+  const tot = cart.reduce((s,x)=>s+x.price*x.qty,0);
+  const bdg = document.getElementById('cbdg');
+  bdg.textContent = n; bdg.style.display = n?'flex':'none';
+  const list = document.getElementById('cs-list');
+  const foot = document.getElementById('cs-foot');
+  if(!cart.length) {
+    list.innerHTML='<div class="cart-empty"><div class="ce-ico">🛒</div><p>No items yet — start shopping!</p></div>';
+    foot.style.display='none';
+  } else {
+    list.innerHTML = cart.map(i=>`
+      <div class="ci">
+        <div class="ci-img"><img src="${i.img}" alt="${i.name}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg/>'"></div>
+        <div class="ci-info">
+          <div class="ci-name">${i.name}</div>
+          <div class="ci-price">₹${(i.price*i.qty).toLocaleString('en-IN')}</div>
+          <div class="ci-qty">
+            <button class="cq-btn" onclick="cqty(${i.id},-1)">−</button>
+            <span class="cq-n">${i.qty}</span>
+            <button class="cq-btn" onclick="cqty(${i.id},1)">+</button>
+          </div>
+        </div>
+        <button class="ci-del" onclick="cremove(${i.id})">✕</button>
+      </div>`).join('');
+    document.getElementById('cs-total').textContent='₹'+tot.toLocaleString('en-IN');
+    foot.style.display='block';
+  }
+}
+
+function cqty(id,d) { const i=cart.find(x=>x.id===id); if(!i) return; i.qty+=d; if(i.qty<=0) cart=cart.filter(x=>x.id!==id); updateCartUI(); }
+function cremove(id) { cart=cart.filter(x=>x.id!==id); updateCartUI(); }
+function clearCart() { cart=[]; updateCartUI(); }
+function toggleCart() { document.getElementById('cart-side').classList.toggle('on'); document.getElementById('cart-fog').classList.toggle('on'); }
+function closeCart() { document.getElementById('cart-side').classList.remove('on'); document.getElementById('cart-fog').classList.remove('on'); }
+function wishlist(id) { const p=PRODUCTS.find(x=>x.id===id); toast(`${p.name} added to wishlist!`,'♡'); }
+
+/* ── AUTH ── */
+function openAuth(t) {
+  document.getElementById('auth-ov').classList.add('on');
+  document.getElementById('auth-ok').style.display='none';
+  swTab(t);
+}
+function swTab(t) {
+  document.getElementById('t-li').classList.toggle('on',t==='login');
+  document.getElementById('t-su').classList.toggle('on',t==='signup');
+  document.getElementById('fp-login').style.display=t==='login'?'block':'none';
+  document.getElementById('fp-signup').style.display=t==='signup'?'block':'none';
+}
+function ve(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+
+function doLogin() {
+  const em=document.getElementById('li-em').value.trim();
+  const pw=document.getElementById('li-pw').value;
+  let ok=true;
+  document.getElementById('li-em-e').classList.toggle('v',!ve(em)); if(!ve(em)) ok=false;
+  document.getElementById('li-pw-e').classList.toggle('v',pw.length<8); if(pw.length<8) ok=false;
+  if(!ok) return;
+  const btn=document.getElementById('li-btn'); btn.disabled=true; btn.textContent='Logging in…';
+  setTimeout(()=>{
+    user={email:em,name:em.split('@')[0]};
+    document.getElementById('fp-login').style.display='none';
+    const s=document.getElementById('auth-ok'); s.style.display='block';
+    document.getElementById('ok-title').textContent=`Welcome back! 👋`;
+    document.getElementById('ok-msg').textContent=`Logged in as ${em}.`;
+    document.getElementById('n-login').textContent=`👤 ${user.name.slice(0,12)}`;
+    document.getElementById('n-signup').style.display='none';
+    btn.disabled=false; btn.textContent='Log In';
+    toast('Logged in!','✅');
+    setTimeout(()=>cm('auth-ov'),1600);
+  },1100);
+}
+
+function doSignup() {
+  const nm=document.getElementById('su-nm').value.trim();
+  const em=document.getElementById('su-em').value.trim();
+  const pw=document.getElementById('su-pw').value;
+  let ok=true;
+  document.getElementById('su-nm-e').classList.toggle('v',!nm); if(!nm) ok=false;
+  document.getElementById('su-em-e').classList.toggle('v',!ve(em)); if(!ve(em)) ok=false;
+  document.getElementById('su-pw-e').classList.toggle('v',pw.length<8); if(pw.length<8) ok=false;
+  if(!ok) return;
+  const btn=document.getElementById('su-btn'); btn.disabled=true; btn.textContent='Creating…';
+  setTimeout(()=>{
+    user={email:em,name:nm};
+    document.getElementById('fp-signup').style.display='none';
+    const s=document.getElementById('auth-ok'); s.style.display='block';
+    document.getElementById('ok-title').textContent=`Welcome, ${nm}! 🎉`;
+    document.getElementById('ok-msg').textContent=`Your account is ready. Happy shopping!`;
+    document.getElementById('n-login').textContent=`👤 ${nm.slice(0,12)}`;
+    document.getElementById('n-signup').style.display='none';
+    btn.disabled=false; btn.textContent='Create Account';
+    toast(`Welcome to Cartix, ${nm}! 🎉`,'✅');
+    setTimeout(()=>cm('auth-ov'),1700);
+  },1300);
+}
+
+/* ── CHECKOUT ── */
+function openCheckout() {
+  if(!cart.length) { toast('Cart is empty','⚠️'); return; }
+  closeCart();
+  populateCkItems();
+  gostep(1);
+  document.getElementById('ck-ov').classList.add('on');
+}
+
+function populateCkItems() {
+  const tot=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  const ship=tot>=999?0:99;
+  document.getElementById('ck-items').innerHTML=cart.map(i=>`
+    <div class="oi-row">
+      <div class="oi-img"><img src="${i.img}" alt="${i.name}" loading="lazy"></div>
+      <div><div class="oi-name">${i.name}</div><div class="oi-meta">${i.series} · Qty: ${i.qty}</div></div>
+      <div class="oi-price">₹${(i.price*i.qty).toLocaleString('en-IN')}</div>
+    </div>`).join('');
+  document.getElementById('ck-sum').innerHTML=`
+    <div class="sum-line"><span>Subtotal</span><span>₹${tot.toLocaleString('en-IN')}</span></div>
+    <div class="sum-line"><span>Shipping</span><span>${ship?'₹'+ship:'🎉 Free'}</span></div>
+    <div class="sum-line tot"><span>Total</span><span>₹${(tot+ship).toLocaleString('en-IN')}</span></div>`;
+}
+
+function gostep(n) {
+  ckStep=n;
+  [1,2,3,4].forEach(i => {
+    const p=document.getElementById('sp'+i); if(p) p.classList.toggle('on',i===n);
+    const s=document.getElementById('si'+i); if(s){s.classList.remove('on','done');if(i<n)s.classList.add('done');else if(i===n)s.classList.add('on');}
+  });
+}
+
+function selPay(m) {
+  payMode=m;
+  ['upi','card','cod'].forEach(x => {
+    document.getElementById('pm-'+x).classList.toggle('on',x===m);
+    document.getElementById('pay-'+x).style.display=x===m?'block':'none';
+  });
+}
+
+function fmtCard(el) { let v=el.value.replace(/\D/g,'').slice(0,16); el.value=v.match(/.{1,4}/g)?.join(' ')||v; }
+function fmtExp(el) { let v=el.value.replace(/\D/g,'').slice(0,4); if(v.length>=2) v=v.slice(0,2)+'/'+v.slice(2); el.value=v; }
+
+function placeOrder() {
+  const btn=document.getElementById('place-btn'); btn.disabled=true; btn.textContent='Processing…';
+  setTimeout(()=>{
+    const oid='CRX-'+Math.floor(100000+Math.random()*900000);
+    document.getElementById('oid').textContent=oid;
+    gostep(4); btn.disabled=false; btn.textContent='Place Order →';
+    toast(`Order ${oid} confirmed! 🎉`,'✅');
+  },1700);
+}
+
+/* ── MODALS ── */
+function cm(id) { document.getElementById(id).classList.remove('on'); }
+function oc(e,id) { if(e.target.id===id) cm(id); }
+
+/* ── UTILS ── */
+function goTo(sel) { const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function toast(msg, ico='✅') {
+  const c=document.getElementById('toasts');
+  const el=document.createElement('div');
+  el.className='toast'; el.innerHTML=`<span>${ico}</span> ${msg}`;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.cssText+='opacity:0;transition:opacity .35s;';setTimeout(()=>el.remove(),360);},3000);
+}
+</script>
+</body>
+</html>
